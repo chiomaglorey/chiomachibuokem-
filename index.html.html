@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escalation Management Workflow</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#09090b; --s1:#111113; --s2:#18181b; --border:#27272a;
+  --red:#ef4444; --redl:rgba(239,68,68,0.08);
+  --amber:#f59e0b; --amberl:rgba(245,158,11,0.08);
+  --blue:#3b82f6; --bluel:rgba(59,130,246,0.08);
+  --green:#22c55e; --greenl:rgba(34,197,94,0.08);
+  --purple:#a855f7; --purplel:rgba(168,85,247,0.08);
+  --text:#fafafa; --muted:#71717a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);font-family:'Space Grotesk',sans-serif;color:var(--text);padding:40px 32px;}
+.hdr{margin-bottom:48px;}
+.hdr h1{font-size:26px;font-weight:700;letter-spacing:-0.5px;margin-bottom:6px;}
+.hdr h1 span{color:var(--red);}
+.hdr p{font-size:13px;color:var(--muted);font-family:'Space Mono',monospace;}
+.chips{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.chip{font-size:10px;font-family:'Space Mono',monospace;padding:3px 10px;border-radius:3px;border:1px solid;}
+.cr{border-color:rgba(239,68,68,0.3);color:var(--red);background:var(--redl);}
+.ca{border-color:rgba(245,158,11,0.3);color:var(--amber);background:var(--amberl);}
+.cb{border-color:rgba(59,130,246,0.3);color:var(--blue);background:var(--bluel);}
+h2{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:20px;margin-top:48px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+
+/* TIER CARDS */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px;}
+.tier-card{background:var(--s1);border-radius:12px;padding:20px;position:relative;overflow:hidden;}
+.tier-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.t1::before{background:var(--amber);}
+.t2::before{background:var(--red);}
+.t3::before{background:var(--purple);}
+.tier-num{font-size:10px;font-family:'Space Mono',monospace;margin-bottom:8px;}
+.tier-name{font-size:15px;font-weight:700;margin-bottom:10px;}
+.tier-sla{display:inline-block;font-size:11px;font-family:'Space Mono',monospace;padding:4px 10px;border-radius:4px;margin-bottom:12px;}
+.sla-amber{background:var(--amberl);color:var(--amber);border:1px solid rgba(245,158,11,0.25);}
+.sla-red{background:var(--redl);color:var(--red);border:1px solid rgba(239,68,68,0.25);}
+.sla-purple{background:var(--purplel);color:var(--purple);border:1px solid rgba(168,85,247,0.25);}
+.tier-owner{font-size:11px;color:var(--muted);margin-bottom:12px;font-family:'Space Mono',monospace;}
+.tier-triggers{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.tier-triggers li{font-size:12px;color:var(--muted);padding-left:14px;position:relative;line-height:1.4;}
+.tier-triggers li::before{content:'›';position:absolute;left:0;}
+.t1 .tier-triggers li::before{color:var(--amber);}
+.t2 .tier-triggers li::before{color:var(--red);}
+.t3 .tier-triggers li::before{color:var(--purple);}
+
+/* FLOW */
+.esc-flow{display:flex;flex-direction:column;gap:0;margin-bottom:12px;}
+.flow-row{display:flex;align-items:stretch;gap:0;}
+.flow-actor{width:180px;flex-shrink:0;background:var(--s2);border:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;padding:14px 16px;}
+.flow-actor-name{font-size:12px;font-weight:600;}
+.flow-actor-role{font-size:10px;font-family:'Space Mono',monospace;color:var(--muted);margin-top:3px;}
+.flow-steps{flex:1;display:flex;align-items:center;gap:8px;padding:14px 16px;border:1px solid var(--border);border-left:none;background:var(--s1);flex-wrap:wrap;}
+.flow-step{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12px;flex:1;min-width:140px;}
+.fs-tag{font-size:9px;font-family:'Space Mono',monospace;color:var(--muted);margin-bottom:4px;letter-spacing:1px;}
+.fs-title{font-weight:600;margin-bottom:4px;}
+.fs-desc{font-size:11px;color:var(--muted);line-height:1.4;}
+.flow-arr{color:var(--muted);font-size:14px;flex-shrink:0;}
+.flow-connector{display:flex;padding:6px 0 6px 88px;align-items:center;color:var(--muted);font-size:20px;}
+
+/* SLA TABLE */
+.sla-table{width:100%;border-collapse:collapse;background:var(--s1);border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:12px;margin-bottom:36px;}
+.sla-table th{background:var(--s2);padding:11px 16px;text-align:left;font-size:10px;font-family:'Space Mono',monospace;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);}
+.sla-table td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5;}
+.sla-table tr:last-child td{border-bottom:none;}
+.sla-table tr:hover td{background:var(--s2);}
+.sla-badge{display:inline-block;font-size:10px;font-family:'Space Mono',monospace;padding:2px 8px;border-radius:3px;font-weight:700;}
+.breach-protocol{background:var(--redl);border:1px solid rgba(239,68,68,0.2);border-radius:10px;padding:16px 20px;margin-top:24px;}
+.breach-title{font-size:13px;font-weight:700;color:var(--red);margin-bottom:10px;}
+.breach-steps{display:flex;gap:8px;flex-wrap:wrap;}
+.breach-step{background:var(--s1);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11px;flex:1;min-width:140px;}
+.breach-step strong{display:block;margin-bottom:3px;font-size:12px;}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <h1>Escalation Management <span>Workflow</span></h1>
+  <p>Agent → Lead → Product/Engineering — with SLAs at every stage</p>
+  <div class="chips">
+    <span class="chip cr">Owner: Implementation Lead</span>
+    <span class="chip ca">3 Escalation Tiers</span>
+    <span class="chip cb">Client always kept informed</span>
+  </div>
+</div>
+
+<h2>Escalation Tiers</h2>
+<div class="tiers">
+  <div class="tier-card t1">
+    <div class="tier-num">TIER 01</div>
+    <div class="tier-name">Agent-Resolvable</div>
+    <span class="tier-sla sla-amber">Resolve same day</span>
+    <div class="tier-owner">Owner: Implementation Agent</div>
+    <ul class="tier-triggers">
+      <li>General product usage questions</li>
+      <li>Configuration guidance</li>
+      <li>Training gaps — needs re-explanation</li>
+      <li>CRM/access setup issues</li>
+      <li>Scheduling and communication issues</li>
+      <li>Minor onboarding delays caused by client</li>
+    </ul>
+  </div>
+  <div class="tier-card t2">
+    <div class="tier-num">TIER 02</div>
+    <div class="tier-name">Lead-Managed</div>
+    <span class="tier-sla sla-red">Lead responds within 2hrs</span>
+    <div class="tier-owner">Owner: Implementation Lead</div>
+    <ul class="tier-triggers">
+      <li>Technical blocker agent can't resolve</li>
+      <li>Client is dissatisfied or threatening churn</li>
+      <li>Onboarding stalled for 48hrs+ with no progress</li>
+      <li>CSAT score below threshold</li>
+      <li>Cross-team coordination required</li>
+      <li>Client making requests outside scope</li>
+      <li>Agent-client relationship breakdown</li>
+    </ul>
+  </div>
+  <div class="tier-card t3">
+    <div class="tier-num">TIER 03</div>
+    <div class="tier-name">Cross-Functional</div>
+    <span class="tier-sla sla-purple">Resolution within 48hrs</span>
+    <div class="tier-owner">Owner: Lead + Product/Engineering/Support</div>
+    <ul class="tier-triggers">
+      <li>Product bug affecting onboarding outcome</li>
+      <li>Systemic issue affecting multiple clients</li>
+      <li>Feature gap identified during onboarding</li>
+      <li>Data migration or integration failure</li>
+      <li>Security or compliance concern raised by client</li>
+      <li>Contract/commercial issue requires Sales re-engagement</li>
+    </ul>
+  </div>
+</div>
+
+<h2>Escalation Flow</h2>
+<div class="esc-flow">
+  <div class="flow-row">
+    <div class="flow-actor" style="border-color:rgba(245,158,11,0.3);background:var(--amberl);">
+      <div class="flow-actor-name" style="color:var(--amber);">Implementation Agent</div>
+      <div class="flow-actor-role">First line</div>
+    </div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="fs-tag">Step 1</div><div class="fs-title">Issue Detected</div><div class="fs-desc">Client flags issue or agent identifies a blocker during onboarding session.</div></div>
+      <div class="flow-arr">→</div>
+      <div class="flow-step"><div class="fs-tag">Step 2</div><div class="fs-title">Attempt Resolution</div><div class="fs-desc">Agent tries to resolve using playbook, knowledge base, or peer consult. Max 2hr attempt window.</div></div>
+      <div class="flow-arr">→</div>
+      <div class="flow-step"><div class="fs-tag">Step 3</div><div class="fs-title">Communicate to Client</div><div class="fs-desc">"I'm looking into this and will have an update by [time]." Client never waits in silence.</div></div>
+    </div>
+  </div>
+  <div class="flow-connector">↓ If unresolved within 2hrs</div>
+  <div class="flow-row">
+    <div class="flow-actor" style="border-color:rgba(239,68,68,0.3);background:var(--redl);">
+      <div class="flow-actor-name" style="color:var(--red);">Implementation Lead</div>
+      <div class="flow-actor-role">Tier 2 — takes ownership</div>
+    </div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="fs-tag">Step 4</div><div class="fs-title">Receive Full Context</div><div class="fs-desc">Agent passes issue with complete context: what happened, what was tried, client sentiment, urgency level.</div></div>
+      <div class="flow-arr">→</div>
+      <div class="flow-step"><div class="fs-tag">Step 5</div><div class="fs-title">Lead Takes Ownership</div><div class="fs-desc">Lead contacts client directly. Sets new expectation. Assigns resolution owner within 1hr.</div></div>
+      <div class="flow-arr">→</div>
+      <div class="flow-step"><div class="fs-tag">Step 6</div><div class="fs-title">Triage — Tier 2 or 3?</div><div class="fs-desc">Can Lead resolve internally? Yes → resolve. No → escalate to Product/Engineering/Support immediately.</div></div>
+    </div>
+  </div>
+  <div class="flow-connector">↓ If systemic / product issue</div>
+  <div class="flow-row">
+    <div class="flow-actor" style="border-color:rgba(168,85,247,0.3);background:var(--purplel);">
+      <div class="flow-actor-name" style="color:var(--purple);">Product / Engineering</div>
+      <div class="flow-actor-role">Tier 3 — cross-functional</div>
+    </div>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="fs-tag">Step 7</div><div class="fs-title">Lead Routes with Context</div><div class="fs-desc">Structured brief sent: issue description, client impact, urgency, steps already tried, resolution needed by.</div></div>
+      <div class="flow-arr">→</div>
+      <div class="flow-step"><div class="fs-tag">Step 8</div><div class="fs-title">48hr Resolution SLA</div><div class="fs-desc">Lead tracks and chases. Client receives update every 24hrs minimum. Never goes silent.</div></div>
+      <div class="flow-arr">→</div>
+      <div class="flow-step"><div class="fs-tag">Step 9</div><div class="fs-title">Close & Document</div><div class="fs-desc">Resolution confirmed with client. Root cause logged. If systemic — flagged for process/product improvement.</div></div>
+    </div>
+  </div>
+</div>
+
+<h2>SLA Standards</h2>
+<table class="sla-table">
+  <thead>
+    <tr><th>Tier</th><th>Trigger</th><th>First Response</th><th>Resolution Target</th><th>Client Update Frequency</th><th>Owner</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="sla-badge" style="background:var(--amberl);color:var(--amber);">T1</span></td>
+      <td>Standard onboarding issue</td>
+      <td><strong>Immediate</strong></td>
+      <td>Same business day</td>
+      <td>At resolution</td>
+      <td>Agent</td>
+    </tr>
+    <tr>
+      <td><span class="sla-badge" style="background:var(--redl);color:var(--red);">T2</span></td>
+      <td>Agent-unresolvable / client distress</td>
+      <td><strong>Lead within 2hrs</strong></td>
+      <td>Within 24hrs</td>
+      <td>Every 4hrs until resolved</td>
+      <td>Lead</td>
+    </tr>
+    <tr>
+      <td><span class="sla-badge" style="background:var(--purplel);color:var(--purple);">T3</span></td>
+      <td>Product/technical / cross-functional</td>
+      <td><strong>Lead within 2hrs, routed same day</strong></td>
+      <td>Within 48hrs</td>
+      <td>Every 24hrs minimum</td>
+      <td>Lead + Xfunc team</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="breach-protocol">
+  <div class="breach-title">⚠ SLA Breach Protocol</div>
+  <div class="breach-steps">
+    <div class="breach-step"><strong>Immediate</strong>Lead contacts client personally. Acknowledges delay. Gives new commitment time.</div>
+    <div class="breach-step"><strong>Root Cause</strong>Lead identifies why SLA was missed — agent capacity? routing delay? product complexity?</div>
+    <div class="breach-step"><strong>Log It</strong>Every SLA breach logged in the tracker with cause code. Reviewed in weekly team meeting.</div>
+    <div class="breach-step"><strong>Pattern Review</strong>3+ breaches of same type in a month → process review. Lead escalates to senior leadership with proposed fix.</div>
+  </div>
+</div>
+
+</body>
+</html>
